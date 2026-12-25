@@ -1,0 +1,62 @@
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+import java.net.*;
+
+public class MyClientGUI extends JPanel implements ActionListener{
+	JButton btn;
+	JLabel lb;
+	JTextArea ta;
+	MyServerGUI(){
+		btn = new JButton("Send");
+		btn.setBackground(Color.blue);
+		btn.setForeground(Color.white);
+		btn.addActionListener(this);
+		btn.setLayout(new BorderLayout());
+		ta = new JTextArea();
+		ta.setPreferredSize(new Dimension(350, 30));
+		ta.setLayout(new BorderLayout());
+		Font myf = new Font("Algerian", Font.BOLD, 20);
+		lb = new JLabel();
+		lb.setFont(myf);
+		lb.setLayout(new BorderLayout());
+		add(ta, BorderLayout.SOUTH);
+		add(btn, BorderLayout.SOUTH);
+		add(lb, BorderLayout.NORTH);
+	}
+	public void actionPerformed(ActionEvent e){
+		if(e.getSource() == btn){
+			try{
+		        Socket s = new Socket("localhost", 3333);
+		        DataInputStream din = new DataInputStream(s.getInputStream());
+		        DataOutputStream dout = new DataOutputStream(s.getOutputStream());
+		        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+		        String s1 = "", s2 = "";
+		        while(!s1.equals("stop")){
+                   s1 = ta.getText();
+			       dout.writeUTF(s1);
+			       dout.flush();
+			       s2 = din.readUTF();
+			       lb.setText("Server says : "+s2);
+				}
+			    dout.close();
+			    s.close();
+				if(s1.isEmpty()){
+				   JOptionPane.showMessageDialog(this, "Please Enter Data..!");
+			    }else{
+				   JOptionPane.showMessageDialog(this, "Data Sent Successfully..!");
+				}
+			}catch(Exception ex){
+				ex.printStackTrace();
+			}
+		}
+	}
+	public static void main(String args[]){
+		JFrame fr = new JFrame("Client Page");
+		fr.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+		fr.add(new MyClientGUI());
+		fr.setSize(500, 500);
+		fr.setVisible(true);
+	}
+}
